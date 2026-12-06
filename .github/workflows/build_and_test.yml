@@ -47,9 +47,9 @@ jobs:
       - name: Configure CMake
         run: |
           cmake . -B build -G Ninja \
-            -Dbtye_ENABLE_TESTING=ON \
-            -Dbtye_ENABLE_EXAMPLES=ON \
-            -Dbtye_SANITIZE=${{ matrix.sanitize }} \
+            -DBTYE_ENABLE_TESTING=ON \
+            -DBTYE_ENABLE_EXAMPLES=ON \
+            -DBTYE_SANITIZE=${{ matrix.sanitize }} \
             -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
             -DCMAKE_C_COMPILER=${{ matrix.compiler }} \
             -DCMAKE_CXX_COMPILER=${{ matrix.compiler == 'gcc-14' && 'g++-14' || 'clang++-20' }} \

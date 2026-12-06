@@ -8,9 +8,9 @@ btye_generate_cxx(
     SPECS     actors_api.yaml
 )
 
-file(GLOB btye_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test_*.cpp")
+file(GLOB BTYE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test_*.cpp")
 
-foreach(test_src ${btye_TESTS})
+foreach(test_src ${BTYE_TESTS})
     # file name without extension
     get_filename_component(test_name ${test_src} NAME_WE)
 

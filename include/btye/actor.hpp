@@ -63,8 +63,8 @@ struct actor {
   noexport::app_state* app = nullptr;
   // только на потоке актора
   std::array<noexport::subscriptions_list<stop_subscription>, size_t(stop_phases_e::COUNT)> stop_handlers;
-  // пул клиентов по умолчанию (client_to): создаётся и разрушается на потоке актора, nullopt - выключен
-  // (app_options::clients). Останавливается в фазе clients
+  // пул клиентов по умолчанию (из него получает клиенты client_to), nullopt - выключен
+  // Останавливается в фазе clients
   std::optional<local_client_pool> clients;
   stop_subscription clients_stop;
   abort_source stop_src;

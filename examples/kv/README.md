@@ -8,7 +8,7 @@
 - [main.cpp](main.cpp) - запуск на 127.0.0.1:8080
 - [test_store.cpp](test_store.cpp) - тесты
 
-Сборка: `-Dbtye_ENABLE_EXAMPLES=ON`, цель `btye_kv`
+Сборка: `-DBTYE_ENABLE_EXAMPLES=ON`, цель `btye_kv`
 
 ```
 curl --http2-prior-knowledge -X PUT localhost:8080/keys/hello -H 'content-type: text/plain' -d world

@@ -15,13 +15,11 @@ CPMAddPackage(
   GIT_TAG v1.0.2
 )
 
-if (btye_ENABLE_TESTING)
-  CPMAddPackage(
-    NAME MOKO3
-    GITHUB_REPOSITORY kelbon/moko3
-    GIT_TAG v0.11.0
-  )
-endif()
+CPMAddPackage(
+  NAME MOKO3
+  GITHUB_REPOSITORY kelbon/moko3
+  GIT_TAG v0.11.0
+)
 
 CPMAddPackage(
   NAME CLINOK
