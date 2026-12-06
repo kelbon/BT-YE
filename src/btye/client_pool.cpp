@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 #include "btye/client_pool.hpp"
 #include "btye/actor.hpp"
 #include "btye/io.hpp"
