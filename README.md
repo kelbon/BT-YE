@@ -4,6 +4,8 @@
 Корутины - [kelcoro](https://github.com/kelbon/kelcoro), HTTP/2 - [hidi](https://github.com/kelbon/hidi),
 OpenAPI -> C++ - [svarg](https://github.com/kelbon/svarg)
 
+[English version](docs/en/README.md)
+
 ## Пример
 
 Хранилище ключ - значение, ключи поделены между акторами. Полностью - [examples/kv](examples/kv)
