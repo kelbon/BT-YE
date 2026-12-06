@@ -18,15 +18,16 @@ struct pooled_client {
   std::shared_ptr<hidi::h2client> client;
   dbg_actor_ref home;
 
-  static dd::task<int> send(std::shared_ptr<hidi::h2client> c, hidi::client_request_context& ctx,
-                            hidi::on_header_fn_ptr on_header, hidi::on_data_part_fn_ptr on_data_part,
-                            hidi::http_request req, hidi::deadline_t deadline) {
+  static dd::task<hidi::status_t> send(std::shared_ptr<hidi::h2client> c, hidi::client_request_context& ctx,
+                                       hidi::on_header_fn_ptr on_header,
+                                       hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
+                                       hidi::deadline_t deadline) {
     co_return co_await c->send_request(ctx, on_header, on_data_part, std::move(req), deadline);
   }
 
-  dd::task<int> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr on_header,
-                             hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
-                             hidi::deadline_t deadline) {
+  dd::task<hidi::status_t> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr on_header,
+                                        hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
+                                        hidi::deadline_t deadline) {
     home.check();
     return send(client, ctx, on_header, on_data_part, std::move(req), deadline);
   }

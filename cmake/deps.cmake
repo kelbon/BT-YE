@@ -12,7 +12,7 @@ include(${CCOZY_SOURCE_DIR}/ccozy_tools.cmake)
 CPMAddPackage(
   NAME SVARG
   GITHUB_REPOSITORY kelbon/svarg
-  GIT_TAG 0790b5ca1bec91d13edf2706cb5f42cf34a24255
+  GIT_TAG v1.0.2
 )
 
 if (btye_ENABLE_TESTING)

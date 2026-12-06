@@ -15,7 +15,7 @@
 namespace btye {
 
 // нетипизированный клиент
-using raw_client = svarg::cxx_support::any_client;
+using raw_client = svarg::cxx::any_client;
 
 struct client_pool_options {
   hidi::h2client_options eachclient_options;

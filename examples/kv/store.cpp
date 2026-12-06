@@ -5,7 +5,7 @@
 
 #include <btye/invoke.hpp>
 
-using svarg::cxx_support::make_response;
+using svarg::cxx::make_response;
 
 static size_t owner(std::string_view key) {
   return std::hash<std::string_view>{}(key) % btye::all_actors().size();

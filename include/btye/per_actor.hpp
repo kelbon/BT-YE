@@ -69,7 +69,7 @@ auto unwrap_arg(per_actor_param<F>& p) {
 
 // экземпляр T на каждом акторе, создаётся и разрушается на своём акторе
 // перед разрушением требуется вызвать co_await stop()
-// используе adl per_actor_shutdown(T&) для остановки если есть
+// использует adl per_actor_shutdown(T&) для остановки если есть
 template <typename T>
 struct per_actor {
  private:

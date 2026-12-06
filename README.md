@@ -30,7 +30,7 @@ paths:
 Сервер:
 
 ```cpp
-using svarg::cxx_support::make_response;
+using svarg::cxx::make_response;
 
 // сервер на каждом акторе хранит свои ключи, за чужими идёт к серверу владельца
 struct kv_store : kv::server, btye::per_actor_peer<kv_store> {

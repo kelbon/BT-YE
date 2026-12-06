@@ -152,7 +152,7 @@ struct mt_server {
     return m->servers.local();
   }
 
-  // назначается при первом вызове listen_home, до этого size_t(-1)
+  // назначается при вызове .start, до этого size_t(-1)
   size_t home() const noexcept {
     return m->home;
   }

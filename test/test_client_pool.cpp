@@ -15,8 +15,8 @@ using btye::test::id_server;
 using btye::test::localhost;
 
 static btye::task<int> status_of(btye::raw_client& c) {
-  hidi::http_response rsp = co_await svarg::cxx_support::send_buffered(c, hidi::http_request{.path = "/"},
-                                                                       hidi::deadline_after(5s));
+  hidi::http_response rsp =
+      co_await svarg::cxx::send_buffered(c, hidi::http_request{.path = "/"}, hidi::deadline_after(5s));
   co_return rsp.status;
 }
 

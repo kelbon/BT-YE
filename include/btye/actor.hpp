@@ -93,7 +93,7 @@ struct actor {
     return idx;
   }
 
-  void run_background(task<void>, dd::source_location l = dd::source_location::current());
+  void run_in_background(task<void>, dd::source_location l = dd::source_location::current());
 
   // Остановка дошла до этого актора (см. btye::request_stop)
   // можно вызывать только с актора

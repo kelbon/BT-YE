@@ -20,7 +20,7 @@ std::string all = btye::local_actor_trace();                        // все с
 
 ```
 task stack (actor 0):
-  #0 dd::task<...> svarg::cxx_support::noexport::receive_response(...) [ctx 0x556cc11815f0]
+  #0 dd::task<...> svarg::cxx::noexport::receive_response(...) [ctx 0x556cc11815f0]
      at svarg/backend/cxx/support/operations.hpp:742
   #1 btye::task<kv::getValue::result_t> get(kv::client&, std::string) [ctx 0x556cc117f820]
      at examples/kv/test_store.cpp:23
