@@ -1,5 +1,7 @@
 # btye
 
+[![HTTP Arena H/2](https://img.shields.io/endpoint?url=https://http-arena.com/badge/bt-ye/h2.json&labelColor=2e7d32&color=ffd700)](https://http-arena.com/board/http2/#type=experimental&tuned=0)
+
 A framework for HTTP/2 services in C++23: a thread per core (actor), coroutines, server and client from an OpenAPI spec.
 Coroutines - [kelcoro](https://github.com/kelbon/kelcoro), HTTP/2 - [hidi](https://github.com/kelbon/hidi),
 OpenAPI -> C++ - [svarg](https://github.com/kelbon/svarg)

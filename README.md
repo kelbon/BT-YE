@@ -1,5 +1,7 @@
 # btye
 
+[![HTTP Arena H/2](https://img.shields.io/endpoint?url=https://http-arena.com/badge/bt-ye/h2.json&labelColor=2e7d32&color=ffd700)](https://http-arena.com/board/http2/#type=experimental&tuned=0)
+
 Фреймворк для HTTP/2 сервисов на C++23: поток на ядро (актор), корутины, сервер и клиент из OpenAPI спеки.
 Корутины - [kelcoro](https://github.com/kelbon/kelcoro), HTTP/2 - [hidi](https://github.com/kelbon/hidi),
 OpenAPI -> C++ - [svarg](https://github.com/kelbon/svarg)
