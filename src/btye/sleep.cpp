@@ -10,12 +10,12 @@
 
 namespace btye {
 
-static task<bool> do_sleep(hidi::duration_t d, abort_source* as) {
+static task<bool> do_sleep(duration_t d, abort_source* as) {
   actor& a = local_actor_ref();
   auto aborted = [&] { return a.stopped() || (as && as->aborted()); };
   if (aborted())
     co_return false;
-  hidi::any_timer t = create_timer();
+  any_timer t = create_timer();
   abort_source::subscription on_stop = a.stop_source().subscribe([&t] noexcept { t.cancel(); });
   abort_source::subscription on_abort;
   if (as)
@@ -25,11 +25,11 @@ static task<bool> do_sleep(hidi::duration_t d, abort_source* as) {
   co_return !aborted();
 }
 
-task<bool> sleep(hidi::duration_t d) {
+task<bool> sleep(duration_t d) {
   return do_sleep(d, nullptr);
 }
 
-task<bool> sleep(hidi::duration_t d, abort_source& as) {
+task<bool> sleep(duration_t d, abort_source& as) {
   return do_sleep(d, &as);
 }
 

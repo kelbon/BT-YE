@@ -8,80 +8,51 @@ OpenAPI -> C++ - [svarg](https://github.com/kelbon/svarg)
 
 [English version](docs/en/README.md)
 
-## Пример
+## Hello world
 
-Хранилище ключ - значение, ключи поделены между акторами. Полностью - [examples/kv](examples/kv)
-
-`kv.yaml` (часть):
+`hello.yaml`:
 
 ```yaml
+openapi: 3.1.0
+info: {title: hello, version: "1.0"}
 paths:
-  /keys/{key}:
-    parameters:
-      - {name: key, in: path, required: true, schema: {type: string}}
+  /hello/{name}:
     get:
-      operationId: getValue
+      operationId: getHello
+      parameters:
+        - {name: name, in: path, required: true, schema: {type: string}}
       responses:
         "200":
-          description: value
+          description: greeting
           content:
-            text/plain:
-              schema: {type: string}
-        "404":
-          description: no such key
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: {type: string}
 ```
 
-Сервер:
+`main.cpp`:
 
 ```cpp
-using svarg::cxx::make_response;
+#include <btye/app.hpp>
 
-// сервер на каждом акторе хранит свои ключи, за чужими идёт к серверу владельца
-struct kv_store : kv::server, btye::per_actor_peer<kv_store> {
-  std::unordered_map<std::string, std::string> values;
+#include "hello/server.hpp"
 
-  using kv::server::server;
+// `run_server` создаст по экземпляру на каждый актор (поток на ядро)
+struct service : hello::server {
+  using hello::server::server;
 
-  btye::task<hidi::http_response> handle(kv::getValue op, hidi::http_request, hidi::request_context) override {
-    size_t id = std::hash<std::string>{}(op.path.key) % btye::all_actors().size();
-    std::optional<std::string> value =
-        co_await container().invoke_on(id, [key = op.path.key](kv_store& s) -> std::optional<std::string> {
-          auto it = s.values.find(key);
-          return it == s.values.end() ? std::nullopt : std::optional(it->second);
-        });
-    if (!value)
-      co_return make_response(kv::getValue::response_404{});
-    co_return make_response(kv::getValue::response_200{.body = std::move(*value)});
+  btye::task<btye::http_response> handle(hello::getHello op, btye::http_request, btye::request_context) override {
+    hello::getHello::response_200 rsp;
+    rsp.body.message = "hello, " + op.path.name;
+    co_return svarg::cxx::make_response(std::move(rsp));
   }
-  ...
 };
 
 int main() {
-  return btye::run({}, []() -> btye::task<int> {
-    btye::mt_server<kv_store> server;
-    co_await server.start();
-    server.listen_home({.addr = {boost::asio::ip::address_v4::loopback(), 8080}});
-    co_await btye::wait_stopped();  // Ctrl+C
-    co_return 0;
-  });
-}
-```
-
-Тест:
-
-```cpp
-BTYE_TEST("kv: put, get", .actors_count = 3) {
-  btye::mt_server<kv_store> server;
-  kv::client cli{btye::client_to(co_await btye::testing::start_local(server))};
-  kv::putValue put;
-  put.path.key = "a";
-  put.body = "1";
-  (void)co_await cli.send(put, hidi::deadline_after(5s));
-  kv::getValue get;
-  get.path.key = "a";
-  kv::getValue::result_t got = co_await cli.send(get, hidi::deadline_after(5s));
-  auto* found = got.get_if_200();
-  REQUIRE(found && found->body == "1");
+  return btye::run_server<service>(btye::localhost(8080));
 }
 ```
 
@@ -92,15 +63,15 @@ set(CMAKE_CXX_STANDARD 23)
 include(cmake/CPM.cmake)
 CPMAddPackage(NAME btye GITHUB_REPOSITORY kelbon/BT-YE GIT_TAG <коммит>)
 
-# как svarg_generate_cxx, обработчики возвращают btye::task
+# кодогенерация из hello.yaml
 btye_generate_cxx(
-    TARGET    kv_api
+    TARGET    hello_api
     SPECS_DIR ${CMAKE_CURRENT_SOURCE_DIR}
     OUT_DIR   ${CMAKE_CURRENT_BINARY_DIR}/generated
-    SPECS     kv.yaml
+    SPECS     hello.yaml
 )
-add_executable(kv main.cpp store.cpp)
-target_link_libraries(kv PRIVATE kv_api)
+add_executable(hello main.cpp)
+target_link_libraries(hello PRIVATE hello_api)
 ```
 
 ## Документация

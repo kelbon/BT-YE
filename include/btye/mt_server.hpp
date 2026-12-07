@@ -25,7 +25,7 @@ inline aa::move_only_fn<size_t() noexcept> round_robin() {
 
 // создаёт S на каждом акторе
 // listen делает один и раздаёт акторам соединения, крутятся сервера на своих акторах
-template <std::derived_from<hidi::h2server> S>
+template <std::derived_from<h2server> S>
 struct mt_server {
  private:
   // живёт, пока жив mt_server или идёт его остановка
@@ -47,7 +47,7 @@ struct mt_server {
   stop_subscription on_stop;
 
   // мягко (h2server::shutdown) или нет (terminate), затем разрушение серверов. Возвращается на актор `home`
-  static task<void> stop(std::shared_ptr<impl> m, bool graceful, hidi::deadline_t d) {
+  static task<void> stop(std::shared_ptr<impl> m, bool graceful, deadline_t d) {
     co_await jump_on_actor(m->home);
     if (m->stopping.closed()) {
       (void)co_await m->stopping.wait_open();
@@ -76,7 +76,7 @@ struct mt_server {
 
   // вызывается на home для каждого принятого соединения: привязывает соединение к контексту выбранного
   // актора и отдаёт серверу на нём. Если привязать не удалось, соединение закрывается
-  static void distribute(std::shared_ptr<impl> m, hidi::any_connection_t con) {
+  static void distribute(std::shared_ptr<impl> m, any_connection_t con) {
     size_t id = m->choose();
     try {
       hidi::rebind_result r;
@@ -84,7 +84,7 @@ struct mt_server {
     } catch (...) {
       return;
     }
-    run_in_background([](std::shared_ptr<impl> m, size_t id, hidi::any_connection_t con) -> task<void> {
+    run_in_background([](std::shared_ptr<impl> m, size_t id, any_connection_t con) -> task<void> {
       co_await jump_on_actor(id);
       m->servers.local().serve(std::move(con));
     }(std::move(m), id, std::move(con)));
@@ -107,30 +107,30 @@ struct mt_server {
     on_stop = {};
     // если остановка уже идёт, её задача сама держит impl
     if (m->servers.started() && !m->stopping.closed())
-      run_in_background(stop(std::move(m), /*graceful=*/false, hidi::deadline_t::never()));
+      run_in_background(stop(std::move(m), /*graceful=*/false, deadline_t::never()));
   }
 
   // вызывает конструктор каждого с (ssl, options, local_io_ref(), args...)
   // назначает home актор для сервера (там делается listen_home / accept)
   // больше одного успешного .start звать нельзя
   template <typename... Args>
-  task<void> start(hidi::server_ssl_context_ptr ssl = nullptr,
-                   hidi::h2server_options options = hidi::h2server_options::hardened(), Args&&... args) {
+  task<void> start(server_ssl_context_ptr ssl = nullptr,
+                   h2server_options options = h2server_options::hardened(), Args&&... args) {
     assert(m->home == size_t(-1) && "start already called");
     co_await m->servers.start(std::move(ssl), std::move(options), local_io_ref_param,
                               std::forward<Args>(args)...);
     m->home = local_actor_ref().id();
-    m->servers.local().set_accept_callback([w = std::weak_ptr(m)](hidi::any_connection_t con) {
+    m->servers.local().set_accept_callback([w = std::weak_ptr(m)](any_connection_t con) {
       if (std::shared_ptr<impl> p = w.lock())
         distribute(std::move(p), std::move(con));
     });
-    on_stop = local_actor_ref().on_stop(
-        stop_phases_e::servers, [m = m] { return stop(m, /*graceful=*/true, hidi::deadline_t::never()); });
+    on_stop = local_actor_ref().on_stop(stop_phases_e::servers,
+                                        [m = m] { return stop(m, /*graceful=*/true, deadline_t::never()); });
   }
 
   // можно вызывать только на home после start
   // возвращает выданный адрес
-  hidi::internet_address listen_home(hidi::server_endpoint e) {
+  internet_address listen_home(server_endpoint e) {
     assert(m->home != size_t(-1) && "start not called");
     assert(local_actor_ref().id() == m->home && "listen_home must be called from home actor");
 
@@ -138,13 +138,13 @@ struct mt_server {
   }
 
   // listen_home, но с любого актора
-  task<hidi::internet_address> listen(hidi::server_endpoint e) {
+  task<internet_address> listen(server_endpoint e) {
     co_return co_await invoke_on(m->home, [&] { return listen_home(e); });
   }
 
   // мягкая остановка серверов на всех акторах (h2server::shutdown), затем их разрушение. С любого актора,
   // возвращается на него. Если остановка уже идёт - ждёт её конца, если сервер остановлен - ничего не делает
-  task<void> shutdown(hidi::deadline_t d = hidi::deadline_t::never()) {
+  task<void> shutdown(deadline_t d = deadline_t::never()) {
     actor& from = local_actor_ref();
     co_await stop(m, /*graceful=*/true, d);
     co_await jump_on(from);

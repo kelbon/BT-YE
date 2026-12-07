@@ -18,26 +18,24 @@ namespace {
 
 // any_client пула: держит клиента до конца запроса
 struct pooled_client {
-  std::shared_ptr<hidi::h2client> client;
+  std::shared_ptr<h2client> client;
   dbg_actor_ref home;
 
-  static dd::task<hidi::status_t> send(std::shared_ptr<hidi::h2client> c, hidi::client_request_context& ctx,
-                                       hidi::on_header_fn_ptr on_header,
-                                       hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
-                                       hidi::deadline_t deadline) {
+  static dd::task<status_t> send(std::shared_ptr<h2client> c, client_request_context& ctx,
+                                 on_header_fn_ptr on_header, on_data_part_fn_ptr on_data_part,
+                                 http_request req, deadline_t deadline) {
     co_return co_await c->send_request(ctx, on_header, on_data_part, std::move(req), deadline);
   }
 
-  dd::task<hidi::status_t> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr on_header,
-                                        hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
-                                        hidi::deadline_t deadline) {
+  dd::task<status_t> send_request(client_request_context& ctx, on_header_fn_ptr on_header,
+                                  on_data_part_fn_ptr on_data_part, http_request req, deadline_t deadline) {
     home.check();
     return send(client, ctx, on_header, on_data_part, std::move(req), deadline);
   }
 };
 
 // клиента, удалённого сборкой, разрушает последняя ссылка после graceful_stop
-dd::job retire(dd::gate::holder, std::shared_ptr<hidi::h2client> c) {
+dd::job retire(dd::gate::holder, std::shared_ptr<h2client> c) {
   co_await c->graceful_stop();
 }
 
@@ -70,7 +68,7 @@ local_client_pool::~local_client_pool() {
   assert(stopped && clients.empty() && "local_client_pool must be stopped before destruction");
 }
 
-raw_client local_client_pool::get_client_to(hidi::endpoint dest, client_params params) {
+raw_client local_client_pool::get_client_to(endpoint dest, client_params params) {
   if (stopped)
     throw std::runtime_error("btye: client pool is stopped");
   auto [it, inserted] = clients.try_emplace(key{std::move(dest), std::move(params)});
@@ -80,8 +78,7 @@ raw_client local_client_pool::get_client_to(hidi::endpoint dest, client_params p
     on_scope_failure(eraseclient) {
       clients.erase(it);
     };
-    e.client =
-        std::make_shared<hidi::h2client>(k.dest, k.params.ssl, options.eachclient_options, local_io_ref());
+    e.client = std::make_shared<h2client>(k.dest, k.params.ssl, options.eachclient_options, local_io_ref());
     e.client->set_local(k.params.src_addr);
     eraseclient.no_longer_needed();
   }
@@ -118,7 +115,7 @@ task<void> local_client_pool::stop() {
   co_await retiring.close();
 }
 
-raw_client client_to(hidi::endpoint dest, client_params params) {
+raw_client client_to(endpoint dest, client_params params) {
   actor& a = local_actor_ref();
   if (!a.clients)
     throw std::logic_error("btye: no client pool available");

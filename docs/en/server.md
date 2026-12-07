@@ -24,8 +24,8 @@ accepted connections are distributed to all, round-robin by default
 
 ```cpp
 btye::mt_server<kv_store> server;
-co_await server.start(ssl, hidi::h2server_options::hardened(), args...);
-hidi::internet_address addr = server.listen_home({.addr = {boost::asio::ip::address_v4::any(), 8080}});
+co_await server.start(ssl, btye::h2server_options::hardened(), args...);
+btye::internet_address addr = server.listen_home(btye::all_interfaces(8080));
 ```
 
 - the constructor of `S` receives `(ssl, options, io, args...)`
@@ -43,14 +43,14 @@ requests
 struct my_server : api::server, btye::per_actor_peer<my_server> {
   config cfg;
 
-  my_server(hidi::server_ssl_context_ptr ssl, hidi::h2server_options o, hidi::any_io_context io, config c)
+  my_server(btye::server_ssl_context_ptr ssl, btye::h2server_options o, btye::any_io_context io, config c)
       : api::server(std::move(ssl), std::move(o), std::move(io)), cfg(std::move(c)) {
   }
   ...
 };
 ```
 
-Note: the server inherits `hidi::h2server`, and inside the handlers its names (`run`, `stop`, `listen`...) hide the
+Note: the server inherits `btye::h2server`, and inside the handlers its names (`run`, `stop`, `listen`...) hide the
 types and functions with the same names. Write them with the namespace
 
 ## Clients
@@ -60,7 +60,7 @@ parameters, an unused one is closed after `idle_timeout`. The generated client i
 
 ```cpp
 api::client cli{btye::client_to(addr)};
-api::getItem::result_t r = co_await cli.send(api::getItem{...}, hidi::deadline_after(5s));
+api::getItem::result_t r = co_await cli.send(api::getItem{...}, btye::deadline_after(5s));
 ```
 
 - `client_params::ssl` - TLS, `src_addr` - the address to connect from

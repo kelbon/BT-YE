@@ -21,6 +21,7 @@
 #include "btye/abort_source.hpp"
 #include "btye/subscription.hpp"
 #include "btye/task.hpp"
+#include "btye/h2.hpp"
 
 namespace btye {
 
@@ -62,7 +63,7 @@ struct offload_pool;
 // Поток со своим циклом событий. Создаются и живут внутри btye::run
 struct actor {
  private:
-  hidi::any_io_context ctx;
+  any_io_context ctx;
   noexport::app_state* app = nullptr;
   // только на потоке актора
   std::array<noexport::subscriptions_list<stop_subscription>, size_t(stop_phases_e::COUNT)> stop_handlers;
@@ -84,7 +85,7 @@ struct actor {
   friend struct noexport::app_state;
   friend struct trace_ctx;
   friend std::span<actor> all_actors() noexcept;
-  friend raw_client client_to(hidi::endpoint, client_params);
+  friend raw_client client_to(endpoint, client_params);
   friend struct offload_pool;
 
  public:
@@ -158,7 +159,7 @@ struct actor {
   // Циклом управляет btye::run (run, poll, stop, restart, start_task, end_task не вызывать), контекст
   // разрушается в конце run. Можно вызывать с любого потока, а что можно делать с контекстом с чужого
   // потока - определяет его реализация (attach и rebind можно)
-  [[nodiscard]] hidi::any_io_context& ioctx() noexcept {
+  [[nodiscard]] any_io_context& ioctx() noexcept {
     return ctx;
   }
 };
