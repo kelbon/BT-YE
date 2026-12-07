@@ -8,7 +8,7 @@
 
 BTYE_TEST("kv: put, get", .actors_count = 3) {
   btye::mt_server<kv_store> server;
-  hidi::internet_address addr = co_await btye::testing::start_local(server);
+  btye::internet_address addr = co_await btye::testing::start_local(server);
   kv::client cli{btye::client_to(addr)};
   ...
   REQUIRE(co_await btye::testing::wait_until([&] { return done; }, 5s));
@@ -24,12 +24,11 @@ MOKO3_MAIN;
 - `wait_until(pred, timeout, period = 1ms)` - вызывает `pred()` (`bool` или `task<bool>`, например запрос), пока
   не вернёт `true`. `false` - не дождались
 - `run_test(options, body)` - то же, что `BTYE_TEST`, без moko3
-- `localhost()` - 127.0.0.1 с портом 0, для своего `listen`
 
 ```cpp
 // ждём, пока прогон закончится
 REQUIRE(co_await btye::testing::wait_until([&]() -> btye::task<bool> {
-  auto r = co_await cli.send(api::getRun{...}, hidi::deadline_after(5s));
+  auto r = co_await cli.send(api::getRun{...}, btye::deadline_after(5s));
   co_return r.body.status == "done";
 }, 10s));
 ```

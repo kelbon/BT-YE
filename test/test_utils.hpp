@@ -55,17 +55,15 @@ struct actor_bound {
 };
 
 // отвечает номером актора, на котором обработан запрос
-struct id_server : hidi::h2server {
-  using hidi::h2server::h2server;
+struct id_server : h2server {
+  using h2server::h2server;
 
-  dd::task<hidi::http_response> handle_request(hidi::http_request, hidi::request_context) override {
-    hidi::http_response rsp{.status = 200};
-    rsp.body.push_back(hidi::byte_t('0' + local_actor_ref().id()));
+  dd::task<http_response> handle_request(http_request, request_context) override {
+    http_response rsp{.status = 200};
+    rsp.body.push_back(byte_t('0' + local_actor_ref().id()));
     co_return rsp;
   }
 };
-
-using testing::localhost;
 
 // контекст asio, но не hidi::asio_io: btye идёт по путям для любого контекста (прерывание через поток
 // sigwait, local_io_ref с пересылкой)
@@ -74,7 +72,7 @@ struct not_asio_io : hidi::asio_io {
 };
 
 inline actor_context_factory_t not_asio_factory() {
-  return [] noexcept { return hidi::any_io_context(std::in_place_type<not_asio_io>); };
+  return [] noexcept { return any_io_context(std::in_place_type<not_asio_io>); };
 }
 
 }  // namespace btye::test
@@ -84,17 +82,16 @@ inline actor_context_factory_t not_asio_factory() {
 // тело - `main` приложения (btye::task<void>), ему доступен `_section` (SECTION, GENERATE)
 // прогоняется на asio и на контексте, который не asio. После NAME - поля app_options:
 // APP_TEST("name", .actors_count = 3) { ... }
-#define APP_TEST(NAME, ...)                                                                    \
-  ::btye::task<void> BTYE_TEST_NAME(::moko3::section_info* _section);                          \
-  TEST(NAME) {                                                                                 \
-    SECTION("asio", 0) {                                                                       \
-      ::btye::testing::run_test(::btye::app_options{__VA_ARGS__},                              \
-                                [&] { return BTYE_TEST_NAME(_section); });                     \
-    }                                                                                          \
-    SECTION("not asio", 1) {                                                                   \
-      ::btye::testing::run_test(::btye::app_options{__VA_ARGS__},                              \
-                                [&] { return BTYE_TEST_NAME(_section); },                      \
-                                ::btye::test::not_asio_factory());                             \
-    }                                                                                          \
-  }                                                                                            \
+#define APP_TEST(NAME, ...)                                                                                  \
+  ::btye::task<void> BTYE_TEST_NAME(::moko3::section_info* _section);                                        \
+  TEST(NAME) {                                                                                               \
+    SECTION("asio", 0) {                                                                                     \
+      ::btye::testing::run_test(::btye::app_options{__VA_ARGS__}, [&] { return BTYE_TEST_NAME(_section); }); \
+    }                                                                                                        \
+    SECTION("not asio", 1) {                                                                                 \
+      ::btye::testing::run_test(                                                                             \
+          ::btye::app_options{__VA_ARGS__}, [&] { return BTYE_TEST_NAME(_section); },                        \
+          ::btye::test::not_asio_factory());                                                                 \
+    }                                                                                                        \
+  }                                                                                                          \
   ::btye::task<void> BTYE_TEST_NAME(::moko3::section_info* _section)

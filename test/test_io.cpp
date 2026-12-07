@@ -22,12 +22,11 @@ TEST("h2server and h2client on actor contexts") {
   size_t server_actor = 99;
   int code = btye::run(actors(2), [&]() -> btye::task<int> {
     id_server server(nullptr, {}, btye::local_io_ref());
-    hidi::internet_address addr =
-        server.listen({.addr = hidi::internet_address(boost::asio::ip::make_address("127.0.0.1"), 0)});
+    btye::internet_address addr = server.listen(btye::localhost());
     answer = co_await btye::invoke_on(1, [addr]() -> btye::task<std::string> {
-      hidi::h2client client(addr, nullptr, {}, btye::local_io_ref());
-      hidi::http_response rsp = co_await client.send_request(
-          hidi::http_request{.path = "/", .method = hidi::http_method_e::GET}, hidi::deadline_after(5s));
+      btye::h2client client(addr, nullptr, {}, btye::local_io_ref());
+      btye::http_response rsp = co_await client.send_request(
+          btye::http_request{.path = "/", .method = btye::http_method_e::GET}, btye::deadline_after(5s));
       // деструктор h2client внутри цикла не дожидается чтения соединения
       co_await client.graceful_stop();
       co_return std::string(rsp.body_strview());
@@ -43,7 +42,7 @@ TEST("create_timer: the timer of the current actor") {
   size_t woke_on = 99;
   int code = btye::run(actors(2), [&]() -> btye::task<int> {
     woke_on = co_await btye::invoke_on(1, []() -> btye::task<size_t> {
-      hidi::any_timer t = btye::create_timer();
+      btye::any_timer t = btye::create_timer();
       hidi::io_error_code ec;
       auto start = std::chrono::steady_clock::now();
       co_await hidi::net.sleep(t, 10ms, ec);
@@ -59,7 +58,7 @@ TEST("local_io_ref: asio directly, other contexts and asio with starter through 
   // по умолчанию asio_io: ссылка на тот же asio::io_context
   bool direct = false;
   btye::run(actors(2), [&]() -> btye::task<int> {
-    hidi::any_io_context ref = btye::local_io_ref();
+    btye::any_io_context ref = btye::local_io_ref();
     hidi::asio_ref_io* r = aa::any_cast<hidi::asio_ref_io>(&ref);
     hidi::asio_io* own = aa::any_cast<hidi::asio_io>(&local_actor()->ioctx());
     direct = r && own && &r->ioctx == &own->ioctx;
@@ -72,8 +71,8 @@ TEST("local_io_ref: asio directly, other contexts and asio with starter through 
   std::string answer;
   bool forwarded = false;
   btye::actor_context_factory_t factory = [&] noexcept {
-    return hidi::any_io_context(std::in_place_type<hidi::asio_io>,
-                                [&](boost::asio::ip::tcp::socket&, hidi::deadline_t) -> dd::task<void> {
+    return btye::any_io_context(std::in_place_type<hidi::asio_io>,
+                                [&](boost::asio::ip::tcp::socket&, btye::deadline_t) -> dd::task<void> {
                                   ++started;
                                   co_return;
                                 });
@@ -81,15 +80,14 @@ TEST("local_io_ref: asio directly, other contexts and asio with starter through 
   int code = btye::run(
       actors(2),
       [&]() -> btye::task<int> {
-        hidi::any_io_context ref = btye::local_io_ref();
+        btye::any_io_context ref = btye::local_io_ref();
         forwarded = !aa::any_cast<hidi::asio_ref_io>(&ref);
         id_server server(nullptr, {}, std::move(ref));
-        hidi::internet_address addr =
-            server.listen({.addr = hidi::internet_address(boost::asio::ip::make_address("127.0.0.1"), 0)});
+        btye::internet_address addr = server.listen(btye::localhost());
         answer = co_await btye::invoke_on(1, [addr]() -> btye::task<std::string> {
-          hidi::h2client client(addr, nullptr, {}, btye::local_io_ref());
-          hidi::http_response rsp =
-              co_await client.send_request(hidi::http_request{.path = "/"}, hidi::deadline_after(5s));
+          btye::h2client client(addr, nullptr, {}, btye::local_io_ref());
+          btye::http_response rsp =
+              co_await client.send_request(btye::http_request{.path = "/"}, btye::deadline_after(5s));
           co_await client.graceful_stop();
           co_return std::string(rsp.body_strview());
         });

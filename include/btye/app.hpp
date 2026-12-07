@@ -11,7 +11,9 @@
 
 #include "btye/actor.hpp"
 #include "btye/client_pool.hpp"
+#include "btye/mt_server.hpp"
 #include "btye/offload_pool.hpp"
+#include "btye/h2.hpp"
 
 namespace btye {
 
@@ -37,7 +39,7 @@ inline constexpr bool sanitizer_handles_crash =
 // вызывается на потоке каждого актора, никогда одновременно
 // исключение из фабрики вызывает std::terminate
 // когда контексты созданы на всех акторах, фабрика разрушается (до запуска `main`)
-using actor_context_factory_t = aa::move_only_fn<hidi::any_io_context() noexcept>;
+using actor_context_factory_t = aa::move_only_fn<any_io_context() noexcept>;
 
 actor_context_factory_t default_actor_context_factory();
 
@@ -88,6 +90,19 @@ task<void> wait_stopped();
 // дожидается остановки всех run_in_background на всех акторах
 // дальнейшие run_in_background закончатся исключением
 task<void> stop_background();
+
+// run, но вся работа приложения это кручение сервера 'S'
+template <std::derived_from<h2server> S, typename... Args>
+int run_server(server_endpoint where, app_options app = {}, Args... start_args) {
+  auto serve = [&] -> task<int> {
+    mt_server<S> server;
+    co_await server.start(static_cast<Args&&>(start_args)...);
+    server.listen_home(std::move(where));
+    co_await wait_stopped();
+    co_return 0;
+  };
+  return run(std::move(app), serve);
+}
 
 // можно вызывать пока работает `run`
 // запускает задачу 'f' на пуле для блокирующих задач (если он есть, иначе исключение)

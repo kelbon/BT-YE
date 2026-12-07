@@ -4,6 +4,7 @@
 #include <unordered_map>
 
 #include <btye/per_actor.hpp>
+#include <btye/app.hpp>
 
 #include "kv/server.hpp"
 
@@ -14,8 +15,8 @@ struct kv_store : kv::server, btye::per_actor_peer<kv_store> {
 
   using kv::server::server;
 
-  btye::task<hidi::http_response> handle(kv::getValue, hidi::http_request, hidi::request_context) override;
-  btye::task<hidi::http_response> handle(kv::putValue, hidi::http_request, hidi::request_context) override;
-  btye::task<hidi::http_response> handle(kv::deleteValue, hidi::http_request, hidi::request_context) override;
-  btye::task<hidi::http_response> handle(kv::getSize, hidi::http_request, hidi::request_context) override;
+  btye::task<btye::http_response> handle(kv::getValue, btye::http_request, btye::request_context) override;
+  btye::task<btye::http_response> handle(kv::putValue, btye::http_request, btye::request_context) override;
+  btye::task<btye::http_response> handle(kv::deleteValue, btye::http_request, btye::request_context) override;
+  btye::task<btye::http_response> handle(kv::getSize, btye::http_request, btye::request_context) override;
 };

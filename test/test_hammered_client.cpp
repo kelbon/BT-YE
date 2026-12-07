@@ -9,17 +9,17 @@
 #include <chrono>
 
 using namespace std::chrono_literals;
+using btye::localhost;
 using btye::test::id_server;
-using btye::test::localhost;
 
 // тестирует сложный случай когда клиент hidi может синхронно прочитать сразу готовое GOAWAY из соединения
 // тест добавлен после бага
-static btye::task<void> hammer(hidi::internet_address addr, std::atomic_bool& stop, std::atomic_size_t& ok) {
+static btye::task<void> hammer(btye::internet_address addr, std::atomic_bool& stop, std::atomic_size_t& ok) {
   while (!stop) {
-    hidi::h2client client(addr, nullptr, {}, btye::local_io_ref());
+    btye::h2client client(addr, nullptr, {}, btye::local_io_ref());
     try {
-      hidi::http_response rsp =
-          co_await client.send_request(hidi::http_request{.path = "/"}, hidi::deadline_after(10ms));
+      btye::http_response rsp =
+          co_await client.send_request(btye::http_request{.path = "/"}, btye::deadline_after(10ms));
       if (rsp.status == 200)
         ++ok;
     } catch (std::exception&) {
@@ -35,7 +35,7 @@ static btye::task<void> rounds(size_t home, bool local_only = false, bool one_cl
         local_only ? aa::move_only_fn<size_t() noexcept>([home]() noexcept { return home; })
                    : btye::round_robin());
     co_await server.start(nullptr);
-    hidi::internet_address addr = co_await server.listen(localhost());
+    btye::internet_address addr = co_await server.listen(localhost());
     std::atomic_bool stop = false;
     std::atomic_size_t ok = 0;
     btye::task<void> clients = one_client ? btye::invoke_on(1, [&] { return hammer(addr, stop, ok); })

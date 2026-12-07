@@ -9,7 +9,7 @@
 #include <svarg/backend/cxx/support/operations.hpp>
 #include <svarg/errors.hpp>
 
-namespace btye::h2 {
+namespace btye {
 
 using hidi::headers_vector;
 using hidi::http_body;
@@ -43,6 +43,7 @@ using hidi::client_ssl_context_ptr;
 using hidi::make_ssl_context_for_client;
 using hidi::make_ssl_context_for_server;
 using hidi::server_ssl_context_ptr;
+using hidi::tcp_connection_options;
 
 // для нетипизированного middleware (raw_client)
 using hidi::on_data_part_fn_ptr;
@@ -69,6 +70,34 @@ using svarg::parse_error;
 using svarg::serialize_error;
 using svarg::validate_error;
 
+using hidi::any_acceptor;
+using hidi::any_connection_t;
+using hidi::any_io_context;
+using hidi::any_io_context_ptr;
+using hidi::any_io_context_ref;
+using hidi::any_timer;
+
+using hidi::timer_precision;
+
+using hidi::byte_t;
+
+using port_type = boost::asio::ip::port_type;
+
+// бросает boost::system::system_error если ip невалиден
+inline server_endpoint make_addr(std::string_view ip, port_type port = 0, bool reuse_address = true) {
+  return server_endpoint{internet_address(boost::asio::ip::make_address(ip), port), reuse_address};
+}
+
+// 127.0.0.1, порт = 0 значит выбирает система при listen
+inline server_endpoint localhost(port_type port = 0, bool reuse_address = true) {
+  return make_addr("127.0.0.1", port, reuse_address);
+}
+
+// 0.0.0.0 - все IPv4 интерфейсы (подключения и с других машин), порт = 0 значит выбирает система при listen
+inline server_endpoint all_interfaces(port_type port = 0, bool reuse_address = true) {
+  return make_addr("0.0.0.0", port, reuse_address);
+}
+
 // для типизированной middleware надо специализировать svarg::cxx::operation_hooks<Op>
 
-}  // namespace btye::h2
+}  // namespace btye

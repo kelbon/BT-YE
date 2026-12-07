@@ -14,13 +14,13 @@ static btye::task<void> put(kv::client& cli, std::string key, std::string value)
   kv::putValue op;
   op.path.key = std::move(key);
   op.body = std::move(value);
-  (void)co_await cli.send(op, hidi::deadline_after(5s));
+  (void)co_await cli.send(op, btye::deadline_after(5s));
 }
 
 static btye::task<kv::getValue::result_t> get(kv::client& cli, std::string key) {
   kv::getValue op;
   op.path.key = std::move(key);
-  co_return co_await cli.send(op, hidi::deadline_after(5s));
+  co_return co_await cli.send(op, btye::deadline_after(5s));
 }
 
 BTYE_TEST("kv: put, get, delete", .actors_count = 3) {
@@ -36,8 +36,8 @@ BTYE_TEST("kv: put, get, delete", .actors_count = 3) {
 
   kv::deleteValue del;
   del.path.key = "a";
-  REQUIRE((co_await cli.send(del, hidi::deadline_after(5s))).get_if_204());
-  REQUIRE((co_await cli.send(del, hidi::deadline_after(5s))).get_if_404());
+  REQUIRE((co_await cli.send(del, btye::deadline_after(5s))).get_if_204());
+  REQUIRE((co_await cli.send(del, btye::deadline_after(5s))).get_if_404());
   co_await server.shutdown();
 }
 
@@ -46,7 +46,7 @@ BTYE_TEST("kv: keys of all actors are counted", .actors_count = 3) {
   kv::client cli{btye::client_to(co_await btye::testing::start_local(server))};
   for (int i = 0; i < 20; ++i)
     co_await put(cli, std::format("key{}", i), "v");
-  kv::getSize::result_t size = co_await cli.send(kv::getSize{}, hidi::deadline_after(5s));
+  kv::getSize::result_t size = co_await cli.send(kv::getSize{}, btye::deadline_after(5s));
   REQUIRE(size.body.count == 20);
   co_await server.shutdown();
 }

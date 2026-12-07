@@ -13,9 +13,9 @@ namespace noexport {
 
 // any_io_context, который пересылает всё контексту актора, не владея им (local_io_ref)
 struct actor_io {
-  hidi::any_io_context* ctx;
+  any_io_context* ctx;
 
-  hidi::any_timer create_timer(hidi::timer_precision p) {
+  any_timer create_timer(timer_precision p) {
     return ctx->create_timer(p);
   }
   void attach(dd::task_node* n) {
@@ -48,14 +48,12 @@ struct actor_io {
   void end_task() {
     ctx->end_task();
   }
-  dd::task<hidi::any_connection_t> create_connection_client(hidi::remote_and_local_endpoints e,
-                                                            hidi::deadline_t d,
-                                                            hidi::tcp_connection_options o,
-                                                            hidi::client_ssl_context_ptr ssl) {
+  dd::task<any_connection_t> create_connection_client(hidi::remote_and_local_endpoints e, deadline_t d,
+                                                      tcp_connection_options o, client_ssl_context_ptr ssl) {
     return ctx->create_connection_client(std::move(e), d, std::move(o), std::move(ssl));
   }
-  hidi::any_acceptor create_acceptor(hidi::internet_address a, bool reuse, hidi::tcp_connection_options o,
-                                     hidi::server_ssl_context_ptr ssl) {
+  any_acceptor create_acceptor(internet_address a, bool reuse, tcp_connection_options o,
+                               server_ssl_context_ptr ssl) {
     return ctx->create_acceptor(a, reuse, std::move(o), std::move(ssl));
   }
   // native() контекста, которому всё пересылается: соединения привязываются к нему
@@ -66,16 +64,16 @@ struct actor_io {
 
 }  // namespace noexport
 
-hidi::any_io_context local_io_ref() {
-  hidi::any_io_context& ctx = local_actor_ref().ioctx();
+any_io_context local_io_ref() {
+  any_io_context& ctx = local_actor_ref().ioctx();
   // asio - ссылкой прямо на asio::io_context, без пересылки. Кроме контекста со starter: он move-only, в
   // ссылку его не скопировать
   if (hidi::asio_ref_io* io = noexport::asio_of(ctx); io && !io->starter)
-    return hidi::any_io_context(std::in_place_type<hidi::asio_ref_io>, io->ioctx);
+    return any_io_context(std::in_place_type<hidi::asio_ref_io>, io->ioctx);
   return noexport::actor_io{std::addressof(ctx)};
 }
 
-hidi::any_timer create_timer(hidi::timer_precision p) {
+any_timer create_timer(timer_precision p) {
   return local_actor_ref().ioctx().create_timer(p);
 }
 
