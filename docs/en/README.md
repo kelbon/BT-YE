@@ -1,4 +1,4 @@
-# btye
+# BT-YE
 
 [![HTTP Arena H/2](https://img.shields.io/endpoint?url=https://http-arena.com/badge/bt-ye/h2.json&labelColor=2e7d32&color=ffd700)](https://http-arena.com/board/http2/#type=experimental&tuned=0)
 
@@ -61,7 +61,7 @@ int main() {
 ```cmake
 set(CMAKE_CXX_STANDARD 23)
 include(cmake/CPM.cmake)
-CPMAddPackage(NAME btye GITHUB_REPOSITORY kelbon/BT-YE GIT_TAG <commit>)
+CPMAddPackage(NAME btye GITHUB_REPOSITORY kelbon/BT-YE GIT_TAG v1.0.1)
 
 # codgen from hello.yaml
 btye_generate_cxx(
