@@ -107,7 +107,7 @@ struct mt_server {
     on_stop = {};
     // если остановка уже идёт, её задача сама держит impl
     if (m->servers.started() && !m->stopping.closed())
-      run_in_background(stop(std::move(m), /*graceful=*/false, deadline_t::never()));
+      run_in_background(stop(std::move(m), /*graceful=*/false, {}));
   }
 
   // вызывает конструктор каждого с (ssl, options, local_io_ref(), args...)
@@ -124,8 +124,9 @@ struct mt_server {
       if (std::shared_ptr<impl> p = w.lock())
         distribute(std::move(p), std::move(con));
     });
-    on_stop = local_actor_ref().on_stop(stop_phases_e::servers,
-                                        [m = m] { return stop(m, /*graceful=*/true, deadline_t::never()); });
+    on_stop = local_actor_ref().on_stop(stop_phases_e::servers, [m = m] {
+      return stop(m, /*graceful=*/true, hidi::SERVER_DEFAULT_SHUTDOWN_TIMEOUT);
+    });
   }
 
   // можно вызывать только на home после start
@@ -144,7 +145,7 @@ struct mt_server {
 
   // мягкая остановка серверов на всех акторах (h2server::shutdown), затем их разрушение. С любого актора,
   // возвращается на него. Если остановка уже идёт - ждёт её конца, если сервер остановлен - ничего не делает
-  task<void> shutdown(deadline_t d = deadline_t::never()) {
+  task<void> shutdown(deadline_t d = hidi::SERVER_DEFAULT_SHUTDOWN_TIMEOUT) {
     actor& from = local_actor_ref();
     co_await stop(m, /*graceful=*/true, d);
     co_await jump_on(from);
